@@ -1,0 +1,66 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Item {
+  id        Int      @id
+  name      String
+  rarity    String
+  level     Int?
+  type      String?
+  icon      String?
+  updatedAt String   @map("updated_at")
+
+  // Relations
+  marketState MarketState?
+  snapshots   PriceSnapshot[]
+
+  @@map("items")
+}
+
+model MarketState {
+  itemId    Int    @id @map("item_id")
+  buyPrice  Int    @map("buy_price")
+  buyQty    Int    @map("buy_qty")
+  sellPrice Int    @map("sell_price")
+  sellQty   Int    @map("sell_qty")
+  updatedAt String @map("updated_at")
+
+  // Relations
+  item Item @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@map("market_state")
+}
+
+model PriceSnapshot {
+  timestamp String @map("ts")
+  itemId    Int    @map("item_id")
+  buyPrice  Int    @map("buy_price")
+  buyQty    Int    @map("buy_qty")
+  sellPrice Int    @map("sell_price")
+  sellQty   Int    @map("sell_qty")
+
+  // Relations
+  item Item @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@id([timestamp, itemId])
+  @@map("price_snapshots")
+}
+
+model PricePageCache {
+  page      Int     @id
+  etag      String?
+  lastMod   String? @map("last_mod")
+  pageSize  Int     @map("page_size")
+  updatedAt String  @map("updated_at")
+
+  @@map("price_pages_cache")
+}
